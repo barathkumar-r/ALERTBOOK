@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AwarenessModule } from '../awareness/AwarenessModule';
 import { DisasterLessons } from '../awareness/DisasterLessons';
 import { PreparednessGuide } from '../awareness/PreparednessGuide';
+import { SafetyInstructions } from '../awareness/SafetyInstructions';
 import { EmergencyDirectory } from '../directory/EmergencyDirectory';
 import { Badge, Button, Card, ResponsiveContainer, ResponsiveGrid } from '../design-system';
 
@@ -123,6 +124,7 @@ export function Dashboard({ user, onLogout }) {
           <AwarenessModule />
           <PreparednessGuide />
           <DisasterLessons />
+          <SafetyInstructions />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>
