@@ -4,6 +4,7 @@ import { AwarenessQuiz } from '../awareness/AwarenessQuiz';
 import { DisasterExamples } from '../awareness/DisasterExamples';
 import { DisasterLessons } from '../awareness/DisasterLessons';
 import { EmergencyKitGuide } from '../awareness/EmergencyKitGuide';
+import { LearningLibrary } from '../awareness/LearningLibrary';
 import { PreparednessGuide } from '../awareness/PreparednessGuide';
 import { ReportingGuide } from '../awareness/ReportingGuide';
 import { ResponseGuide } from '../awareness/ResponseGuide';
@@ -139,6 +140,7 @@ export function Dashboard({ user, onLogout }) {
           <VerifiedGuidelines />
           <ReportingGuide />
           <HelpCenter />
+          <LearningLibrary />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>

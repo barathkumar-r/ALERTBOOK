@@ -8,6 +8,7 @@ import 'disaster_lessons_screen.dart';
 import 'emergency_directory_screen.dart';
 import 'emergency_kit_screen.dart';
 import 'help_center_screen.dart';
+import 'learning_library_screen.dart';
 import 'preparedness_guide_screen.dart';
 import 'reporting_guide_screen.dart';
 import 'response_guide_screen.dart';
@@ -87,6 +88,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Learning Library',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const LearningLibraryScreen()),
+              );
+            },
+            icon: const Icon(Icons.local_library_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Help Center',
             onPressed: () {
