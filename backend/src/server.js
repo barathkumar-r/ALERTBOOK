@@ -117,6 +117,33 @@ app.get('/api/admin/stats', async (_req, res) => {
   }
 });
 
+app.get('/api/admin/users', async (req, res) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = verifyToken(token);
+  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
+
+  const users = await new Promise((resolve, reject) => {
+    import('./db.js').then(({ db }) => {
+      db.all('SELECT id, username, email, display_name, created_at FROM users ORDER BY id DESC', (err, rows) => {
+        if (err) return reject(err);
+        resolve(rows || []);
+      });
+    });
+  });
+  return res.json({ users });
+});
+
+app.delete('/api/admin/users/:id', async (req, res) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = verifyToken(token);
+  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
+
+  await runQuery('DELETE FROM users WHERE id = ?', [req.params.id]);
+  return res.json({ status: 'deleted' });
+});
+
 initDb()
   .then(() => {
     app.listen(PORT, () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Badge, Card, ResponsiveGrid } from '../design-system';
+import { Badge, Button, Card, ResponsiveGrid } from '../design-system';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
@@ -15,8 +15,16 @@ const fallbackStats = {
   ],
 };
 
+const tabs = ['Users', 'Contacts', 'Lessons', 'Quizzes'];
+
 export function AdminDashboard() {
   const [stats, setStats] = useState(fallbackStats);
+  const [activeTab, setActiveTab] = useState('Users');
+  const [users, setUsers] = useState([{ id: 1, username: 'admin', email: 'admin@alterbook.app' }]);
+  const [contacts, setContacts] = useState(['911 · Emergency Services', '988 · Crisis Support']);
+  const [lessons, setLessons] = useState(['Floods Identification', 'Earthquakes Identification']);
+  const [quizzes, setQuizzes] = useState(['Earthquake Drop/Cover/Hold', '72-Hour Water Storage']);
+  const [newItem, setNewItem] = useState('');
 
   useEffect(() => {
     fetch(`${API_BASE}/api/admin/stats`)
@@ -25,13 +33,43 @@ export function AdminDashboard() {
         if (data) setStats(data);
       })
       .catch(() => {});
+
+    const token = localStorage.getItem('alterbook_token');
+    if (!token) return;
+    fetch(`${API_BASE}/api/admin/users`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.users?.length) setUsers(data.users);
+      })
+      .catch(() => {});
   }, []);
+
+  const handleAdd = (e) => {
+    e.preventDefault();
+    if (!newItem.trim()) return;
+    if (activeTab === 'Contacts') setContacts((prev) => [newItem.trim(), ...prev]);
+    if (activeTab === 'Lessons') setLessons((prev) => [newItem.trim(), ...prev]);
+    if (activeTab === 'Quizzes') setQuizzes((prev) => [newItem.trim(), ...prev]);
+    setNewItem('');
+  };
+
+  const handleDeleteUser = async (id) => {
+    setUsers((prev) => prev.filter((u) => u.id !== id));
+    const token = localStorage.getItem('alterbook_token');
+    if (!token) return;
+    fetch(`${API_BASE}/api/admin/users/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    }).catch(() => {});
+  };
 
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-white">Admin Overview</h2>
-        <Badge>Live Metrics</Badge>
+        <h2 className="text-lg font-bold text-white">Admin Overview &amp; Management</h2>
+        <Badge>Authorized Admin</Badge>
       </div>
 
       <ResponsiveGrid>
@@ -51,16 +89,110 @@ export function AdminDashboard() {
         </Card>
       </ResponsiveGrid>
 
-      <Card>
-        <h3 className="text-sm font-semibold text-white">Recent Platform Activity</h3>
-        <ul className="mt-3 space-y-2 text-xs text-slate-300">
-          {stats.recentActivity.map((item) => (
-            <li key={item} className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
-              <span>{item}</span>
-            </li>
+      <Card className="space-y-4">
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              onClick={() => setActiveTab(tab)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                activeTab === tab
+                  ? 'bg-indigo-600 text-white'
+                  : 'border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Manage {tab}
+            </button>
           ))}
-        </ul>
+        </div>
+
+        {activeTab !== 'Users' && (
+          <form onSubmit={handleAdd} className="flex gap-2">
+            <input
+              type="text"
+              value={newItem}
+              onChange={(e) => setNewItem(e.target.value)}
+              placeholder={`Add new ${activeTab.slice(0, -1).toLowerCase()}...`}
+              className="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs text-white focus:border-indigo-500 focus:outline-none"
+            />
+            <Button type="submit" size="sm">
+              Add
+            </Button>
+          </form>
+        )}
+
+        <div className="space-y-2 text-xs">
+          {activeTab === 'Users' &&
+            users.map((u) => (
+              <div
+                key={u.id}
+                className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5"
+              >
+                <span className="text-slate-200">
+                  @{u.username} · {u.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteUser(u.id)}
+                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+
+          {activeTab === 'Contacts' &&
+            contacts.map((c) => (
+              <div
+                key={c}
+                className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5"
+              >
+                <span className="text-slate-200">{c}</span>
+                <button
+                  type="button"
+                  onClick={() => setContacts((prev) => prev.filter((item) => item !== c))}
+                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+
+          {activeTab === 'Lessons' &&
+            lessons.map((l) => (
+              <div
+                key={l}
+                className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5"
+              >
+                <span className="text-slate-200">{l}</span>
+                <button
+                  type="button"
+                  onClick={() => setLessons((prev) => prev.filter((item) => item !== l))}
+                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+
+          {activeTab === 'Quizzes' &&
+            quizzes.map((q) => (
+              <div
+                key={q}
+                className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5"
+              >
+                <span className="text-slate-200">{q}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuizzes((prev) => prev.filter((item) => item !== q))}
+                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            ))}
+        </div>
       </Card>
     </section>
   );
