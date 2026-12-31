@@ -20,7 +20,6 @@ class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   bool _showWelcome = true;
   Map<String, dynamic>? _currentUser;
-  String? _authToken;
   int _selectedIndex = 0;
 
   void _openAuth(BuildContext context, {required bool isRegister}) {
@@ -31,7 +30,6 @@ class _RainWaterAppState extends State<RainWaterApp> {
           onAuthenticated: (user, token) {
             setState(() {
               _currentUser = user;
-              _authToken = token;
               _showWelcome = false;
             });
             Navigator.of(context).pop();
@@ -44,7 +42,6 @@ class _RainWaterAppState extends State<RainWaterApp> {
   void _logout() {
     setState(() {
       _currentUser = null;
-      _authToken = null;
       _showWelcome = true;
     });
   }
@@ -77,18 +74,18 @@ class _RainWaterAppState extends State<RainWaterApp> {
                   onLogout: _logout,
                 )
               : Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-          destinations: const [
-            NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-            NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
-            NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
-            NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
-          ],
-        ),
-      ),
+                  body: IndexedStack(index: _selectedIndex, children: destinations),
+                  bottomNavigationBar: NavigationBar(
+                    selectedIndex: _selectedIndex,
+                    onDestinationSelected: (index) => setState(() => _selectedIndex = index),
+                    destinations: const [
+                      NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
+                      NavigationDestination(icon: Icon(Icons.calculate_outlined), selectedIcon: Icon(Icons.calculate), label: 'Calculate'),
+                      NavigationDestination(icon: Icon(Icons.history_outlined), selectedIcon: Icon(Icons.history), label: 'History'),
+                      NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book), label: 'Guide'),
+                    ],
+                  ),
+                )),
     );
   }
 }
