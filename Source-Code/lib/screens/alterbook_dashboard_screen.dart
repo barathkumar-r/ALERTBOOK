@@ -10,6 +10,7 @@ import 'emergency_kit_screen.dart';
 import 'preparedness_guide_screen.dart';
 import 'response_guide_screen.dart';
 import 'safety_instructions_screen.dart';
+import 'verified_guidelines_screen.dart';
 
 class AlterbookDashboardScreen extends StatelessWidget {
   const AlterbookDashboardScreen({
@@ -84,6 +85,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Verified Guidelines',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const VerifiedGuidelinesScreen()),
+              );
+            },
+            icon: const Icon(Icons.verified_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Disaster & Safety Quiz',
             onPressed: () {
