@@ -3,6 +3,7 @@ import { AwarenessModule } from '../awareness/AwarenessModule';
 import { DisasterExamples } from '../awareness/DisasterExamples';
 import { DisasterLessons } from '../awareness/DisasterLessons';
 import { PreparednessGuide } from '../awareness/PreparednessGuide';
+import { ResponseGuide } from '../awareness/ResponseGuide';
 import { SafetyInstructions } from '../awareness/SafetyInstructions';
 import { EmergencyDirectory } from '../directory/EmergencyDirectory';
 import { Badge, Button, Card, ResponsiveContainer, ResponsiveGrid } from '../design-system';
@@ -127,6 +128,7 @@ export function Dashboard({ user, onLogout }) {
           <DisasterLessons />
           <SafetyInstructions />
           <DisasterExamples />
+          <ResponseGuide />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>

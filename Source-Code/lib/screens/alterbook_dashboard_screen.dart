@@ -6,6 +6,7 @@ import 'disaster_examples_screen.dart';
 import 'disaster_lessons_screen.dart';
 import 'emergency_directory_screen.dart';
 import 'preparedness_guide_screen.dart';
+import 'response_guide_screen.dart';
 import 'safety_instructions_screen.dart';
 
 class AlterbookDashboardScreen extends StatelessWidget {
@@ -81,6 +82,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Response Guide',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ResponseGuideScreen()),
+              );
+            },
+            icon: const Icon(Icons.medical_services_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Emergency Scenarios',
             onPressed: () {
