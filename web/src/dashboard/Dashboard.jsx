@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AwarenessModule } from '../awareness/AwarenessModule';
 import { Badge, Button, Card, ResponsiveContainer, ResponsiveGrid } from '../design-system';
 
 const emergencyContacts = [
@@ -115,6 +116,8 @@ export function Dashboard({ user, onLogout }) {
               ))}
             </ResponsiveGrid>
           </section>
+
+          <AwarenessModule />
         </ResponsiveContainer>
       </main>
     </div>

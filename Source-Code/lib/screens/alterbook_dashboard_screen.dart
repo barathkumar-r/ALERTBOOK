@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../design_system/components.dart';
 import '../design_system/tokens.dart';
+import 'awareness_screen.dart';
 
 class AlterbookDashboardScreen extends StatelessWidget {
   const AlterbookDashboardScreen({
@@ -75,6 +76,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Awareness & Preparedness',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AwarenessScreen()),
+              );
+            },
+            icon: const Icon(Icons.shield_outlined, color: AppColors.brandSoftText),
+          ),
           TextButton(
             onPressed: onLogout,
             child: const Text('Log out', style: TextStyle(color: AppColors.brandSoftText)),
