@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/auth_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/guide_screen.dart';
@@ -17,7 +18,35 @@ class RainWaterApp extends StatefulWidget {
 class _RainWaterAppState extends State<RainWaterApp> {
   final ThemeMode _themeMode = ThemeMode.system;
   bool _showWelcome = true;
+  Map<String, dynamic>? _currentUser;
+  String? _authToken;
   int _selectedIndex = 0;
+
+  void _openAuth(BuildContext context, {required bool isRegister}) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AuthScreen(
+          initialRegister: isRegister,
+          onAuthenticated: (user, token) {
+            setState(() {
+              _currentUser = user;
+              _authToken = token;
+              _showWelcome = false;
+            });
+            Navigator.of(context).pop();
+          },
+        ),
+      ),
+    );
+  }
+
+  void _logout() {
+    setState(() {
+      _currentUser = null;
+      _authToken = null;
+      _showWelcome = true;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,8 +64,11 @@ class _RainWaterAppState extends State<RainWaterApp> {
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
       home: _showWelcome
-          ? WelcomeScreen(
-              onGetStarted: () => setState(() => _showWelcome = false),
+          ? Builder(
+              builder: (ctx) => WelcomeScreen(
+                onGetStarted: () => _openAuth(ctx, isRegister: true),
+                onSignIn: () => _openAuth(ctx, isRegister: false),
+              ),
             )
           : Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),

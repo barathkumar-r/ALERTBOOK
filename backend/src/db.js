@@ -8,6 +8,24 @@ const dbPath = process.env.DATABASE_PATH || path.join(__dirname, '..', 'alterboo
 
 export const db = new sqlite3.Database(dbPath);
 
+export function runQuery(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.run(sql, params, function onRun(err) {
+      if (err) return reject(err);
+      resolve({ id: this.lastID, changes: this.changes });
+    });
+  });
+}
+
+export function getQuery(sql, params = []) {
+  return new Promise((resolve, reject) => {
+    db.get(sql, params, (err, row) => {
+      if (err) return reject(err);
+      resolve(row);
+    });
+  });
+}
+
 export function initDb() {
   return new Promise((resolve, reject) => {
     db.serialize(() => {
@@ -15,7 +33,9 @@ export function initDb() {
         `CREATE TABLE IF NOT EXISTS users (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
           username TEXT UNIQUE NOT NULL,
+          email TEXT UNIQUE NOT NULL,
           display_name TEXT NOT NULL,
+          password_hash TEXT NOT NULL,
           bio TEXT DEFAULT '',
           created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`,

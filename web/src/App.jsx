@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AuthModal } from './auth/AuthModal';
 
 const features = [
   {
@@ -20,6 +21,21 @@ const features = [
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [authMode, setAuthMode] = useState(null);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem('alterbook_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const handleLogout = () => {
+    localStorage.removeItem('alterbook_token');
+    localStorage.removeItem('alterbook_user');
+    setUser(null);
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
@@ -40,18 +56,35 @@ export default function App() {
           </nav>
 
           <div className="hidden items-center gap-3 md:flex">
-            <button
-              type="button"
-              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors"
-            >
-              Sign in
-            </button>
-            <button
-              type="button"
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-500 transition-colors"
-            >
-              Get started
-            </button>
+            {user ? (
+              <>
+                <span className="text-sm text-slate-300">@{user.username}</span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('login')}
+                  className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-slate-800/70 hover:text-white transition-colors"
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('register')}
+                  className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-600/25 hover:bg-indigo-500 transition-colors"
+                >
+                  Get started
+                </button>
+              </>
+            )}
           </div>
 
           <button
@@ -106,12 +139,23 @@ export default function App() {
               Alterbook brings your posts, circles, and conversations together across a fast React web app and a native Flutter mobile experience.
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-              <button
-                type="button"
-                className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors sm:w-auto"
-              >
-                Create free account
-              </button>
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-900/60 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors sm:w-auto"
+                >
+                  Signed in as {user.displayName} · Log out
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('register')}
+                  className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 hover:bg-indigo-500 transition-colors sm:w-auto"
+                >
+                  Create free account
+                </button>
+              )}
               <a
                 href="#features"
                 className="w-full rounded-xl border border-slate-700 bg-slate-900/60 px-6 py-3.5 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors sm:w-auto"
@@ -153,6 +197,17 @@ export default function App() {
       <footer id="community" className="border-t border-slate-800/80 px-4 py-8 text-center text-xs text-slate-500 sm:px-6 lg:px-8">
         © {new Date().getFullYear()} Alterbook. Built with React, Tailwind CSS, Flutter &amp; Express.
       </footer>
+
+      {authMode && (
+        <AuthModal
+          initialMode={authMode}
+          onClose={() => setAuthMode(null)}
+          onSuccess={(loggedInUser) => {
+            setUser(loggedInUser);
+            setAuthMode(null);
+          }}
+        />
+      )}
     </div>
   );
 }
