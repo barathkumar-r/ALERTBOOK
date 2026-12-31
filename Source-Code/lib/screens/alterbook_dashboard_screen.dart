@@ -10,6 +10,7 @@ import 'emergency_kit_screen.dart';
 import 'help_center_screen.dart';
 import 'learning_library_screen.dart';
 import 'preparedness_guide_screen.dart';
+import 'progress_tracker_screen.dart';
 import 'reporting_guide_screen.dart';
 import 'response_guide_screen.dart';
 import 'safety_instructions_screen.dart';
@@ -88,6 +89,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Learning Progress',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ProgressTrackerScreen()),
+              );
+            },
+            icon: const Icon(Icons.insights_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Learning Library',
             onPressed: () {

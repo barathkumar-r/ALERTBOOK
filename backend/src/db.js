@@ -54,6 +54,20 @@ export function initDb() {
         )`,
         (err) => {
           if (err) return reject(err);
+        }
+      );
+
+      db.run(
+        `CREATE TABLE IF NOT EXISTS user_progress (
+          user_id INTEGER PRIMARY KEY,
+          completed_lessons TEXT DEFAULT '[]',
+          quiz_score INTEGER DEFAULT 0,
+          quiz_total INTEGER DEFAULT 4,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )`,
+        (err) => {
+          if (err) return reject(err);
           resolve();
         }
       );

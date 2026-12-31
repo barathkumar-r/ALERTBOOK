@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { initDb } from './db.js';
+import { getQuery, initDb, runQuery } from './db.js';
 import { loginUser, registerUser, verifyToken } from './auth.js';
 
 dotenv.config();
@@ -48,6 +48,47 @@ app.get('/api/auth/me', (req, res) => {
   const payload = verifyToken(token);
   if (!payload) return res.status(401).json({ error: 'Unauthorized' });
   return res.json({ user: payload });
+});
+
+app.get('/api/progress', async (req, res) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = verifyToken(token);
+  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
+
+  const row = await getQuery(
+    'SELECT completed_lessons, quiz_score, quiz_total, updated_at FROM user_progress WHERE user_id = ?',
+    [payload.id]
+  );
+  if (!row) {
+    return res.json({ completedLessons: [], quizScore: 0, quizTotal: 4 });
+  }
+  return res.json({
+    completedLessons: JSON.parse(row.completed_lessons || '[]'),
+    quizScore: row.quiz_score,
+    quizTotal: row.quiz_total,
+    updatedAt: row.updated_at,
+  });
+});
+
+app.put('/api/progress', async (req, res) => {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = verifyToken(token);
+  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
+
+  const { completedLessons = [], quizScore = 0, quizTotal = 4 } = req.body || {};
+  await runQuery(
+    `INSERT INTO user_progress (user_id, completed_lessons, quiz_score, quiz_total, updated_at)
+     VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
+     ON CONFLICT(user_id) DO UPDATE SET
+       completed_lessons = excluded.completed_lessons,
+       quiz_score = excluded.quiz_score,
+       quiz_total = excluded.quiz_total,
+       updated_at = CURRENT_TIMESTAMP`,
+    [payload.id, JSON.stringify(completedLessons), quizScore, quizTotal]
+  );
+  return res.json({ status: 'saved', completedLessons, quizScore, quizTotal });
 });
 
 initDb()
