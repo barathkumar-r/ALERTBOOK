@@ -10,11 +10,13 @@ const questions = [
       'Stand next to a large glass window',
     ],
     answer: 1,
+    explanation: 'Dropping under sturdy furniture protects you from falling debris; elevators may fail.',
   },
   {
     q: 'How much drinking water should you store per person per day in a 72-hour kit?',
     options: ['1 cup', '1 gallon', '5 gallons'],
     answer: 1,
+    explanation: '1 gallon per person per day covers drinking and basic sanitation needs.',
   },
   {
     q: 'What should you do if you smell a gas leak inside your home?',
@@ -24,6 +26,7 @@ const questions = [
       'Close all windows and wait',
     ],
     answer: 1,
+    explanation: 'Electrical switches can create sparks that ignite leaking gas.',
   },
   {
     q: 'During a flash flood, what should you do if you encounter a flooded road?',
@@ -33,21 +36,25 @@ const questions = [
       'Walk across to test the depth',
     ],
     answer: 1,
+    explanation: 'Just 6 inches of moving water can knock a person down, and 12 inches can carry away a vehicle.',
   },
 ];
 
 export function AwarenessQuiz() {
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState(null);
-  const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
 
   const current = questions[index];
+  const progress = finished
+    ? 100
+    : Math.round(((index + (selected !== null ? 1 : 0)) / questions.length) * 100);
+  const score = answers.filter((a, i) => a === questions[i].answer).length;
 
   const handleNext = () => {
-    if (selected === current.answer) {
-      setScore((prev) => prev + 1);
-    }
+    const nextAnswers = [...answers, selected];
+    setAnswers(nextAnswers);
     if (index + 1 < questions.length) {
       setIndex((prev) => prev + 1);
       setSelected(null);
@@ -59,7 +66,7 @@ export function AwarenessQuiz() {
   const handleRestart = () => {
     setIndex(0);
     setSelected(null);
-    setScore(0);
+    setAnswers([]);
     setFinished(false);
   };
 
@@ -68,23 +75,55 @@ export function AwarenessQuiz() {
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-white">Disaster &amp; Safety Quiz</h2>
         <span className="text-xs text-slate-400">
-          {finished ? 'Completed' : `Question ${index + 1} of ${questions.length}`}
+          {finished ? `Score: ${score}/${questions.length}` : `Question ${index + 1} of ${questions.length}`}
         </span>
+      </div>
+
+      {/* Progress Bar */}
+      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+        <div
+          className="h-full bg-indigo-500 transition-all duration-300"
+          style={{ width: `${progress}%` }}
+        />
       </div>
 
       <Card>
         {finished ? (
-          <div className="space-y-4 text-center py-4">
-            <Badge>Quiz Complete</Badge>
-            <h3 className="text-xl font-bold text-white">
-              You scored {score} out of {questions.length}
-            </h3>
-            <p className="text-xs text-slate-400">
-              Review the preparedness and response guides anytime to stay ready.
-            </p>
-            <Button size="sm" onClick={handleRestart}>
-              Retake Quiz
-            </Button>
+          <div className="space-y-5 py-2">
+            <div className="text-center space-y-2">
+              <Badge>Quiz Results · {Math.round((score / questions.length) * 100)}%</Badge>
+              <h3 className="text-xl font-bold text-white">
+                You scored {score} out of {questions.length}
+              </h3>
+            </div>
+
+            <div className="space-y-3">
+              {questions.map((item, i) => {
+                const isCorrect = answers[i] === item.answer;
+                return (
+                  <div
+                    key={item.q}
+                    className={`rounded-xl border p-3 text-xs ${
+                      isCorrect
+                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                        : 'border-red-500/30 bg-red-500/10 text-red-200'
+                    }`}
+                  >
+                    <p className="font-semibold text-white">{i + 1}. {item.q}</p>
+                    <p className="mt-1">
+                      {isCorrect ? '✓ Correct' : `✗ Correct answer: ${item.options[item.answer]}`}
+                    </p>
+                    <p className="mt-1 text-slate-300">{item.explanation}</p>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex justify-center">
+              <Button size="sm" onClick={handleRestart}>
+                Retry Quiz
+              </Button>
+            </div>
           </div>
         ) : (
           <div className="space-y-4">
@@ -108,7 +147,7 @@ export function AwarenessQuiz() {
             </div>
             <div className="flex justify-end">
               <Button size="sm" onClick={handleNext} disabled={selected === null}>
-                {index + 1 === questions.length ? 'Finish Quiz' : 'Next Question'}
+                {index + 1 === questions.length ? 'View Results' : 'Next Question'}
               </Button>
             </div>
           </div>
