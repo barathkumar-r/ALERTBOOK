@@ -5,6 +5,7 @@ import { DisasterExamples } from '../awareness/DisasterExamples';
 import { DisasterLessons } from '../awareness/DisasterLessons';
 import { EmergencyKitGuide } from '../awareness/EmergencyKitGuide';
 import { LearningLibrary } from '../awareness/LearningLibrary';
+import { PdfResources } from '../awareness/PdfResources';
 import { PreparednessGuide } from '../awareness/PreparednessGuide';
 import { ProgressTracker } from '../awareness/ProgressTracker';
 import { ReportingGuide } from '../awareness/ReportingGuide';
@@ -143,6 +144,7 @@ export function Dashboard({ user, onLogout }) {
           <HelpCenter />
           <LearningLibrary />
           <ProgressTracker />
+          <PdfResources />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>

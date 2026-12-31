@@ -9,6 +9,7 @@ import 'emergency_directory_screen.dart';
 import 'emergency_kit_screen.dart';
 import 'help_center_screen.dart';
 import 'learning_library_screen.dart';
+import 'pdf_resources_screen.dart';
 import 'preparedness_guide_screen.dart';
 import 'progress_tracker_screen.dart';
 import 'reporting_guide_screen.dart';
@@ -90,6 +91,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
+            tooltip: 'PDF Safety Guides',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const PdfResourcesScreen()),
+              );
+            },
+            icon: const Icon(Icons.picture_as_pdf_outlined, color: AppColors.brandSoftText),
+          ),
+          IconButton(
             tooltip: 'Learning Progress',
             onPressed: () {
               Navigator.of(context).push(
@@ -97,6 +107,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
               );
             },
             icon: const Icon(Icons.insights_outlined, color: AppColors.brandSoftText),
+          ),
+          IconButton(
+            tooltip: 'Learning Library',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const LearningLibraryScreen()),
+              );
+            },
+            icon: const Icon(Icons.local_library_outlined, color: AppColors.brandSoftText),
           ),
           IconButton(
             tooltip: 'Learning Library',
