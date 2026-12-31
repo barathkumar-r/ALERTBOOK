@@ -5,6 +5,10 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -18,12 +22,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
           channel: stable
+          cache: true
 
       - name: Install Flutter dependencies
         working-directory: Source-Code
@@ -31,10 +36,11 @@ jobs:
 
       - name: Build release APK
         working-directory: Source-Code
-        run: flutter build apk --release
+        run: flutter build apk --release --no-tree-shake-icons
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: alterbook-apk
           path: Source-Code/build/app/outputs/flutter-apk/app-release.apk
+          compression-level: 1
