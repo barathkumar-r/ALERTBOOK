@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AuthModal } from './auth/AuthModal';
+import { Dashboard } from './dashboard/Dashboard';
 
 const features = [
   {
@@ -36,6 +37,10 @@ export default function App() {
     localStorage.removeItem('alterbook_user');
     setUser(null);
   };
+
+  if (user) {
+    return <Dashboard user={user} onLogout={handleLogout} />;
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">

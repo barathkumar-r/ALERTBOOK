@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/alterbook_dashboard_screen.dart';
 import 'screens/auth_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/dashboard_screen.dart';
@@ -70,7 +71,12 @@ class _RainWaterAppState extends State<RainWaterApp> {
                 onSignIn: () => _openAuth(ctx, isRegister: false),
               ),
             )
-          : Scaffold(
+          : (_currentUser != null
+              ? AlterbookDashboardScreen(
+                  user: _currentUser!,
+                  onLogout: _logout,
+                )
+              : Scaffold(
         body: IndexedStack(index: _selectedIndex, children: destinations),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
