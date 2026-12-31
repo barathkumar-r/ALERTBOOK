@@ -10,6 +10,7 @@ import { ResponseGuide } from '../awareness/ResponseGuide';
 import { VerifiedGuidelines } from '../awareness/VerifiedGuidelines';
 import { SafetyInstructions } from '../awareness/SafetyInstructions';
 import { EmergencyDirectory } from '../directory/EmergencyDirectory';
+import { HelpCenter } from '../directory/HelpCenter';
 import { Badge, Button, Card, ResponsiveContainer, ResponsiveGrid } from '../design-system';
 
 const emergencyContacts = [
@@ -137,6 +138,7 @@ export function Dashboard({ user, onLogout }) {
           <AwarenessQuiz />
           <VerifiedGuidelines />
           <ReportingGuide />
+          <HelpCenter />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>

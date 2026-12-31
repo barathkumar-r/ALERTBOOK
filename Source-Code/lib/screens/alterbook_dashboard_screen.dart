@@ -7,6 +7,7 @@ import 'disaster_examples_screen.dart';
 import 'disaster_lessons_screen.dart';
 import 'emergency_directory_screen.dart';
 import 'emergency_kit_screen.dart';
+import 'help_center_screen.dart';
 import 'preparedness_guide_screen.dart';
 import 'reporting_guide_screen.dart';
 import 'response_guide_screen.dart';
@@ -86,6 +87,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Help Center',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HelpCenterScreen()),
+              );
+            },
+            icon: const Icon(Icons.support_agent_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Reporting Guide',
             onPressed: () {
