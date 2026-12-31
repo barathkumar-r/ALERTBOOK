@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AdminDashboard } from './AdminDashboard';
 import { AwarenessModule } from '../awareness/AwarenessModule';
 import { AwarenessQuiz } from '../awareness/AwarenessQuiz';
 import { DisasterExamples } from '../awareness/DisasterExamples';
@@ -145,6 +146,7 @@ export function Dashboard({ user, onLogout }) {
           <LearningLibrary />
           <ProgressTracker />
           <PdfResources />
+          <AdminDashboard />
           <EmergencyDirectory />
         </ResponsiveContainer>
       </main>

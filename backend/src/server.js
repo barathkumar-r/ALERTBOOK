@@ -91,6 +91,32 @@ app.put('/api/progress', async (req, res) => {
   return res.json({ status: 'saved', completedLessons, quizScore, quizTotal });
 });
 
+app.get('/api/admin/stats', async (_req, res) => {
+  try {
+    const userRow = await getQuery('SELECT COUNT(*) as count FROM users');
+    const progressRow = await getQuery(
+      'SELECT COUNT(*) as learners, AVG(quiz_score) as avgScore FROM user_progress'
+    );
+    return res.json({
+      userCount: userRow?.count || 0,
+      directoryRecords: 4,
+      learningStats: {
+        activeLearners: progressRow?.learners || 0,
+        avgQuizScore: Number((progressRow?.avgScore || 0).toFixed(1)),
+      },
+      recentActivity: [
+        'New user registration synced',
+        'Emergency Directory verified',
+        'Awareness Quiz results updated',
+        'PDF Safety Guides accessed',
+      ],
+    });
+  } catch (err) {
+    console.error('Admin stats error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 initDb()
   .then(() => {
     app.listen(PORT, () => {

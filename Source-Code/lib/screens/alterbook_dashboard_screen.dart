@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../design_system/components.dart';
 import '../design_system/tokens.dart';
+import 'admin_dashboard_screen.dart';
 import 'awareness_quiz_screen.dart';
 import 'awareness_screen.dart';
 import 'disaster_examples_screen.dart';
@@ -90,6 +91,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Admin Overview',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+              );
+            },
+            icon: const Icon(Icons.admin_panel_settings_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'PDF Safety Guides',
             onPressed: () {
