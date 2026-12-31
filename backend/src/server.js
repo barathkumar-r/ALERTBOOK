@@ -10,7 +10,22 @@ const app = express();
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+function requireAuth(req, res, next) {
+  const header = req.headers.authorization || '';
+  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
+  const payload = verifyToken(token);
+  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
+  req.user = payload;
+  return next();
+}
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'alterbook-backend' });
@@ -71,13 +86,11 @@ app.get('/api/progress', async (req, res) => {
   });
 });
 
-app.put('/api/progress', async (req, res) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-  const payload = verifyToken(token);
-  if (!payload) return res.status(401).json({ error: 'Unauthorized' });
-
+app.put('/api/progress', requireAuth, async (req, res) => {
   const { completedLessons = [], quizScore = 0, quizTotal = 4 } = req.body || {};
+  if (!Array.isArray(completedLessons) || typeof quizScore !== 'number' || quizScore < 0 || quizScore > quizTotal) {
+    return res.status(400).json({ error: 'Invalid progress payload' });
+  }
   await runQuery(
     `INSERT INTO user_progress (user_id, completed_lessons, quiz_score, quiz_total, updated_at)
      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)
@@ -86,7 +99,7 @@ app.put('/api/progress', async (req, res) => {
        quiz_score = excluded.quiz_score,
        quiz_total = excluded.quiz_total,
        updated_at = CURRENT_TIMESTAMP`,
-    [payload.id, JSON.stringify(completedLessons), quizScore, quizTotal]
+    [req.user.id, JSON.stringify(completedLessons.slice(0, 50)), quizScore, quizTotal]
   );
   return res.json({ status: 'saved', completedLessons, quizScore, quizTotal });
 });
