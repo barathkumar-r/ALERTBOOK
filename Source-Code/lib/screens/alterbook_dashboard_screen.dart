@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../design_system/components.dart';
 import '../design_system/tokens.dart';
 import 'awareness_screen.dart';
+import 'disaster_lessons_screen.dart';
 
 class AlterbookDashboardScreen extends StatelessWidget {
   const AlterbookDashboardScreen({
@@ -76,6 +77,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Disaster Identification',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DisasterLessonsScreen()),
+              );
+            },
+            icon: const Icon(Icons.menu_book_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Awareness & Preparedness',
             onPressed: () {
