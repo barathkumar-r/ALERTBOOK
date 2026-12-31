@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../design_system/components.dart';
 import '../design_system/tokens.dart';
 import 'awareness_screen.dart';
+import 'disaster_examples_screen.dart';
 import 'disaster_lessons_screen.dart';
 import 'emergency_directory_screen.dart';
 import 'preparedness_guide_screen.dart';
@@ -80,6 +81,15 @@ class AlterbookDashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Emergency Scenarios',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const DisasterExamplesScreen()),
+              );
+            },
+            icon: const Icon(Icons.play_lesson_outlined, color: AppColors.brandSoftText),
+          ),
           IconButton(
             tooltip: 'Safety Instructions',
             onPressed: () {
